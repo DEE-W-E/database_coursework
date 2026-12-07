@@ -1,0 +1,26 @@
+name: wells-course
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: wells_vault
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: local-demo
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "course", "-d", "wells_vault"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    working_dir: /course
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./run.sql:/course/run.sql:ro
+      - ./ddl:/course/ddl:ro
+      - ./data:/course/data:ro
+      - ./mart:/course/mart:ro
+      - ./queries:/course/queries:ro
+
+volumes:
+  db:
